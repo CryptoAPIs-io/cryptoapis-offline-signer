@@ -22,9 +22,9 @@ import { zip244SignatureDigest, type Zip244TransparentTransaction } from "../dis
 
 type Net = "mainnet" | "testnet";
 
-// Name, branch ID, mainnet activation, testnet activation. Sources: zebra v7.0.0
+// Name, branch ID, mainnet activation, testnet activation. Sources: zebra v8.0.0
 // (network_upgrade.rs, constants.rs), librustzcash zcash_protocol consensus.rs, and
-// getblockchaininfo on zebra 7.0.0 mainnet + testnet nodes (2026-10-27).
+// getblockchaininfo on zebra 7.0.0 mainnet + testnet nodes (2026-10-27, NU7 and earlier).
 const UPGRADES = [
     ["NU5", 0xc2d6d0b4, 1_687_104, 1_842_420],
     ["NU6", 0xc8e71055, 2_726_400, 2_976_000],
@@ -32,10 +32,13 @@ const UPGRADES = [
     ["NU6.2", 0x5437f330, 3_364_600, 4_052_000],
     ["NU6.3", 0x37a5165b, 3_428_143, 4_134_000],
     ["NU7", 0x77190ad9, 3_543_405, 4_465_026],
+    ["NU8", 0x42e13092, 3_685_000, 4_726_000],
 ] as const;
 const NU6_3 = 0x37a5165b;
 const NU7 = 0x77190ad9;
+const NU8 = 0x42e13092;
 const NU7_HEIGHT: Record<Net, number> = { mainnet: 3_543_405, testnet: 4_465_026 };
+const NU8_HEIGHT: Record<Net, number> = { mainnet: 3_685_000, testnet: 4_726_000 };
 const activation = (row: (typeof UPGRADES)[number], net: Net) => (net === "mainnet" ? row[2] : row[3]);
 const hex8 = (n: number) => `0x${n.toString(16).padStart(8, "0")}`;
 
@@ -108,8 +111,12 @@ for (const net of ["mainnet", "testnet"] as const) {
         assert.equal(zcashConsensusBranchIdForHeight(net, NU7_HEIGHT[net] - 1), NU6_3);
         assert.equal(zcashConsensusBranchIdForHeight(net, NU7_HEIGHT[net]), NU7);
     });
-    check(`${net} far-future height → NU7 (the last known upgrade)`, () => {
-        assert.equal(zcashConsensusBranchIdForHeight(net, 2 ** 31), NU7);
+    check(`${net} NU8 - 1 (${NU8_HEIGHT[net] - 1}) → NU7 0x77190ad9, NU8 (${NU8_HEIGHT[net]}) → 0x42e13092`, () => {
+        assert.equal(zcashConsensusBranchIdForHeight(net, NU8_HEIGHT[net] - 1), NU7);
+        assert.equal(zcashConsensusBranchIdForHeight(net, NU8_HEIGHT[net]), NU8);
+    });
+    check(`${net} far-future height → NU8 (the last known upgrade)`, () => {
+        assert.equal(zcashConsensusBranchIdForHeight(net, 2 ** 31), NU8);
     });
 }
 for (const bad of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "3543405", null]) {
@@ -228,6 +235,7 @@ function assertSignedFor(hex: string, net: Net, branchId: number): void {
 
 for (const net of ["mainnet", "testnet"] as const) {
     const nu7 = NU7_HEIGHT[net];
+    const nu8 = NU8_HEIGHT[net];
     check(`${net} targetHeight NU7 - 1 (${nu7 - 1}) → v5, branch 0x37a5165b, signatures verify`, () => {
         assertSignedFor(sign(net, { targetHeight: nu7 - 1 }), net, NU6_3);
     });
@@ -236,8 +244,19 @@ for (const net of ["mainnet", "testnet"] as const) {
         assertSignedFor(hex, net, NU7);
         assert.ok(hex.includes("d90a1977"), "branch ID serialized little-endian");
     });
+    check(`${net} targetHeight NU8 - 1 (${nu8 - 1}) → v5, branch 0x77190ad9, signatures verify`, () => {
+        assertSignedFor(sign(net, { targetHeight: nu8 - 1 }), net, NU7);
+    });
+    check(`${net} targetHeight NU8 (${nu8}) → v5, branch 0x42e13092, signatures verify`, () => {
+        const hex = sign(net, { targetHeight: nu8 });
+        assertSignedFor(hex, net, NU8);
+        assert.ok(hex.includes("9230e142"), "branch ID serialized little-endian");
+    });
     check(`${net} explicit consensusBranchId 0x77190ad9 signs the same bytes as targetHeight NU7`, () => {
         assert.equal(sign(net, { consensusBranchId: NU7 }), sign(net, { targetHeight: nu7 }));
+    });
+    check(`${net} explicit consensusBranchId 0x42e13092 signs the same bytes as targetHeight NU8`, () => {
+        assert.equal(sign(net, { consensusBranchId: NU8 }), sign(net, { targetHeight: nu8 }));
     });
     check(`${net} explicit consensusBranchId outside the table (0x12345678) is used as given`, () => {
         assert.equal(parse(sign(net, { consensusBranchId: 0x12345678 }), net).consensusBranchId, 0x12345678);

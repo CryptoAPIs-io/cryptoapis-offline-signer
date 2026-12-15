@@ -6,11 +6,10 @@
  * A transaction signed for one epoch is rejected in every other, so the branch ID must
  * follow the height the transaction will be mined at.
  *
- * Sources (all agree, checked 2026-10-27):
- *   - zebra v7.0.0: zebra-chain/src/parameters/network_upgrade.rs (CONSENSUS_BRANCH_IDS)
+ * Sources (all agree, checked 2026-12-15):
+ *   - zebra v8.0.0: zebra-chain/src/parameters/network_upgrade.rs (CONSENSUS_BRANCH_IDS)
  *     and constants.rs (activation_heights::{mainnet,testnet})
  *   - librustzcash: components/zcash_protocol/src/consensus.rs
- *   - getblockchaininfo → upgrades on zebra 7.0.0 mainnet and testnet nodes
  *
  * Every new network upgrade needs a new row here, and a release, before it activates.
  */
@@ -31,6 +30,7 @@ const ZCASH_NETWORK_UPGRADES: readonly ZcashNetworkUpgrade[] = [
     { name: "NU6.2", branchId: 0x5437f330, activationHeight: { mainnet: 3_364_600, testnet: 4_052_000 } },
     { name: "NU6.3", branchId: 0x37a5165b, activationHeight: { mainnet: 3_428_143, testnet: 4_134_000 } },
     { name: "NU7", branchId: 0x77190ad9, activationHeight: { mainnet: 3_543_405, testnet: 4_465_026 } },
+    { name: "NU8", branchId: 0x42e13092, activationHeight: { mainnet: 3_685_000, testnet: 4_726_000 } },
 ];
 
 /**

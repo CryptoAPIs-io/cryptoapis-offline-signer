@@ -111,8 +111,8 @@ A Zcash signature commits to the **consensus branch ID** of the block the transa
 
 | Input | Meaning |
 | --- | --- |
-| `targetHeight` | Height of the block the transaction should be mined in: the current chain tip + 1. The branch ID comes from the library's network-upgrade table (NU5 → NU7). |
-| `consensusBranchId` | The branch ID itself, e.g. a node's `getblockchaininfo` → `consensus.nextblock` (`parseInt("77190ad9", 16)`). It is used as given, so it also covers an upgrade newer than this release. |
+| `targetHeight` | Height of the block the transaction should be mined in: the current chain tip + 1. The branch ID comes from the library's network-upgrade table (NU5 → NU8). |
+| `consensusBranchId` | The branch ID itself, e.g. a node's `getblockchaininfo` → `consensus.nextblock` (`parseInt("42e13092", 16)`). It is used as given, so it also covers an upgrade newer than this release. |
 
 With neither, or both, the call throws. There is no default.
 
@@ -127,7 +127,7 @@ const { signedTransactionHex } = utxoSignFromDetails({
 });
 ```
 
-- Zcash transactions are built as **version 5** (ZIP 225, ZIP 244 signature digest), which is valid from NU5 through NU7. NU7 rejects version 4 (ZIP 2003). The prepared transaction's `version` is ignored.
+- Zcash transactions are built as **version 5** (ZIP 225, ZIP 244 signature digest), which is valid from NU5 through NU8. NU7 rejects version 4 (ZIP 2003). The prepared transaction's `version` is ignored.
 - Only transparent P2PKH (t-address) inputs are supported. `sign-unsigned-hex` does not support Zcash.
 - Sign close to broadcast time. A transaction signed for one upgrade's branch is rejected once the next upgrade activates; re-sign it with the new height.
 - `zcashConsensusBranchIdForHeight(network, height)` from `/utxo` returns the branch ID the signer would use.

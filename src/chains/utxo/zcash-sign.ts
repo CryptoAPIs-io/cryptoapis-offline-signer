@@ -2,7 +2,7 @@
  * Zcash (transparent / t-address, P2PKH) signing.
  *
  * Builds a **version 5** transaction (ZIP 225) and signs each input with the ZIP 244
- * signature digest (`zcash-zip244.ts`). v5 is valid from NU5 through NU7. v4 is rejected
+ * signature digest (`zcash-zip244.ts`). v5 is valid from NU5 through NU8. v4 is rejected
  * from NU7 on (ZIP 2003), so the prepared transaction's `version` is ignored: the format is
  * the signer's choice, not the API's.
  *

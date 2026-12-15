@@ -35,7 +35,7 @@ export const UtxoSignFromDetailsSchema = z.object({
         .max(0xffffffff)
         .optional()
         .describe(
-            "Zcash only: explicit consensus branch ID, e.g. 0x77190ad9 for NU7 (a node's getblockchaininfo " +
+            "Zcash only: explicit consensus branch ID, e.g. 0x42e13092 for NU8 (a node's getblockchaininfo " +
                 "consensus.nextblock). Zcash needs this or targetHeight.",
         ),
 });
